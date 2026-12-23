@@ -1,0 +1,33 @@
+# XcodeGen spec. Generate the Xcode project with: xcodegen generate
+name: CarLyrics
+options:
+  bundleIdPrefix: dev.carlyrics
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+packages:
+  LyricsCore:
+    path: LyricsCore
+targets:
+  CarLyrics:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    dependencies:
+      - package: LyricsCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: CarLyrics
+        NSMicrophoneUsageDescription: 用麥克風聆聽正在播放的音樂，以辨識歌曲並同步歌詞。
+        UIBackgroundModes:
+          - audio
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.carlyrics.CarLyrics
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"

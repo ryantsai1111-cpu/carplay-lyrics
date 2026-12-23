@@ -1,45 +1,6 @@
 import XCTest
 @testable import LyricsCore
 
-/// Answers requests from a closure and records the URLs it was asked for.
-private final class StubTransport: HTTPTransport, @unchecked Sendable {
-    private let lock = NSLock()
-    private var recorded: [URL] = []
-    private var recordedHeaders: [[String: String]] = []
-    private let handler: @Sendable (URL) -> (String, Int)
-
-    init(handler: @escaping @Sendable (URL) -> (String, Int)) {
-        self.handler = handler
-    }
-
-    var requests: [URL] {
-        lock.lock(); defer { lock.unlock() }
-        return recorded
-    }
-
-    var headers: [[String: String]] {
-        lock.lock(); defer { lock.unlock() }
-        return recordedHeaders
-    }
-
-    func get(_ url: URL, headers: [String: String]) async throws -> (Data, Int) {
-        record(url, headers)
-        let (body, status) = handler(url)
-        return (Data(body.utf8), status)
-    }
-
-    private func record(_ url: URL, _ headers: [String: String]) {
-        lock.lock(); defer { lock.unlock() }
-        recorded.append(url)
-        recordedHeaders.append(headers)
-    }
-}
-
-private func queryValue(_ name: String, in url: URL) -> String? {
-    URLComponents(url: url, resolvingAgainstBaseURL: false)?
-        .queryItems?.first { $0.name == name }?.value
-}
-
 final class LRCLIBClientTests: XCTestCase {
     private let track = TrackInfo(title: "Song (feat. Someone)", artist: "AC+DC", album: "Album", duration: 200.4)
 
