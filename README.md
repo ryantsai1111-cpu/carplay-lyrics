@@ -46,3 +46,11 @@ The app has three recognition sources, picked at the top of the screen:
 
 The "診斷紀錄" section at the bottom shows what the app is doing, since a
 sideloaded build has no console.
+
+### Installing on an iPhone without a Mac
+
+Every CI run builds an unsigned `CarLyrics-unsigned.ipa` and attaches it to
+the run as the `CarLyrics-unsigned-ipa` artifact (Actions → the run →
+Artifacts; GitHub wraps it in a zip). Sign and install it with a sideloading
+tool and your own Apple ID. With a free Apple ID the app must be re-signed
+every 7 days. Requires iOS 26 or later.
