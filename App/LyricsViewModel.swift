@@ -39,6 +39,15 @@ final class LyricsViewModel {
     /// Bumped on every start/stop so work from an earlier run cannot touch the UI.
     private var generation = 0
 
+    private let liveActivity = LiveActivityController()
+    /// What the Live Activity and the widget are currently showing.
+    private var published: SharedNowPlaying?
+
+    init() {
+        liveActivity.endLeftovers()
+        WidgetUpdater.publish(nil)
+    }
+
     func start() {
         guard !isListening else { return }
         generation += 1
@@ -47,6 +56,7 @@ final class LyricsViewModel {
         state = nil
         UIApplication.shared.isIdleTimerDisabled = true
         DiagnosticsLog.shared.add("start: \(sourceKind.rawValue)")
+        liveActivity.begin()
 
         let source = makeSource()
         let coordinator = LyricsCoordinator(lyrics: LRCLIBClient(), metadata: ITunesLookupClient())
@@ -76,6 +86,29 @@ final class LyricsViewModel {
         state = nil
         UIApplication.shared.isIdleTimerDisabled = false
         DiagnosticsLog.shared.add("stop")
+        clearOutputs()
+    }
+
+    /// Pushes the current song to the Live Activity and the widget, unless
+    /// they already show it with the same timing.
+    func refreshOutputs() {
+        guard isListening, let state else { return }
+        var engine: SyncEngine?
+        if case .synced(let synced) = state.status {
+            engine = synced
+            engine?.leadTime = UserDefaults.standard.double(forKey: "leadTime")
+        }
+        let shared = SharedNowPlaying(track: state.track, engine: engine)
+        guard shared.needsRefresh(comparedTo: published) else { return }
+        published = shared
+        liveActivity.show(shared)
+        WidgetUpdater.publish(shared)
+    }
+
+    private func clearOutputs() {
+        published = nil
+        liveActivity.end()
+        WidgetUpdater.publish(nil)
     }
 
     private func makeSource() -> any NowPlayingSource {
@@ -93,6 +126,7 @@ final class LyricsViewModel {
             DiagnosticsLog.shared.add("\(newState.track.title) — \(newState.track.artist) @\(position)s: \(newState.status.summary)")
         }
         state = newState
+        refreshOutputs()
     }
 
     /// The source ended on its own (permission denied, no microphone).
@@ -101,6 +135,7 @@ final class LyricsViewModel {
         isListening = false
         UIApplication.shared.isIdleTimerDisabled = false
         DiagnosticsLog.shared.add("source ended")
+        clearOutputs()
     }
 }
 

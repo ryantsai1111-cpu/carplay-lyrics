@@ -32,7 +32,7 @@ public struct ScheduledLine: Equatable, Sendable, Codable {
 }
 
 /// Maps wall-clock time to lyric lines for one track.
-public struct SyncEngine: Equatable, Sendable {
+public struct SyncEngine: Equatable, Sendable, Codable {
     public let lyrics: SyncedLyrics
     public var anchor: PlaybackAnchor
     /// Seconds to show each line ahead of its timestamp. Compensates for
