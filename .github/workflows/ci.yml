@@ -13,24 +13,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # macOS runners are scarce: a run that asks for several at once can sit in
+  # the queue until GitHub gives up on it. LyricsCore has no Apple-only code,
+  # so its tests run on Linux, and everything that needs Xcode shares one job.
   core-tests:
     name: LyricsCore tests
-    runs-on: macos-26
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
       - run: swift test
         working-directory: LyricsCore
 
-  ios-build:
-    name: iOS app build (Simulator)
+  ios:
+    name: iOS app (Simulator build + .ipa)
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -version
       - run: brew install xcodegen
       - run: xcodegen generate
-      - name: Build
+      - name: Build for Simulator
         run: >
           xcodebuild build
           -quiet
@@ -39,14 +42,6 @@ jobs:
           -configuration Debug
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO
-
-  ios-ipa:
-    name: Unsigned iPhone build (.ipa)
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
-      - run: brew install xcodegen
-      - run: xcodegen generate
       - name: Build for device
         run: >
           xcodebuild build
