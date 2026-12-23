@@ -18,6 +18,9 @@ struct ContentView: View {
             }
             .navigationTitle("CarLyrics")
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: leadTime) {
+                model.refreshOutputs()
+            }
         }
     }
 

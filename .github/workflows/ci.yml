@@ -56,6 +56,10 @@ jobs:
         run: |
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/CarLyrics.app Payload/
+          # Ad-hoc sign so the app-group entitlement is embedded: sideloading
+          # tools read entitlements from the binary when they re-sign.
+          codesign --force --sign - --entitlements Widgets/CarLyricsWidgets.entitlements Payload/CarLyrics.app/PlugIns/CarLyricsWidgets.appex
+          codesign --force --sign - --entitlements App/CarLyrics.entitlements Payload/CarLyrics.app
           zip -qry CarLyrics-unsigned.ipa Payload
           ls -lh CarLyrics-unsigned.ipa
       - uses: actions/upload-artifact@v4

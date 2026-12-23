@@ -14,20 +14,62 @@ targets:
     platform: iOS
     sources:
       - path: App
+      - path: Shared
     dependencies:
       - package: LyricsCore
+      - target: CarLyricsWidgets
     info:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: CarLyrics
         NSMicrophoneUsageDescription: 用麥克風聆聽正在播放的音樂，以辨識歌曲並同步歌詞。
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
         UIBackgroundModes:
           - audio
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+    entitlements:
+      path: App/CarLyrics.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.dev.carlyrics.CarLyrics
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.carlyrics.CarLyrics
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
+
+  CarLyricsWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+      - path: Shared
+    dependencies:
+      - package: LyricsCore
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: CarLyrics
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widgets/CarLyricsWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.dev.carlyrics.CarLyrics
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.carlyrics.CarLyrics.Widgets
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+
+schemes:
+  CarLyrics:
+    build:
+      targets:
+        CarLyrics: all
+    run:
+      config: Debug
