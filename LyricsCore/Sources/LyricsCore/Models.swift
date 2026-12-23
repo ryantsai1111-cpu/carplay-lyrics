@@ -49,13 +49,32 @@ public struct TrackInfo: Equatable, Hashable, Sendable, Codable {
     public let artist: String
     public let album: String?
     /// Track length in seconds, when the source knows it.
-    public let duration: TimeInterval?
+    public var duration: TimeInterval?
+    /// Apple Music / iTunes catalog identifier, when the source provides one.
+    public let appleMusicID: String?
 
-    public init(title: String, artist: String, album: String? = nil, duration: TimeInterval? = nil) {
+    public init(
+        title: String,
+        artist: String,
+        album: String? = nil,
+        duration: TimeInterval? = nil,
+        appleMusicID: String? = nil
+    ) {
         self.title = title
         self.artist = artist
         self.album = album
         self.duration = duration
+        self.appleMusicID = appleMusicID
+    }
+
+    /// Whether `other` is the same recording, ignoring details that vary
+    /// between recognitions (letter case, missing duration or album).
+    public func isSameTrack(as other: TrackInfo) -> Bool {
+        if let id = appleMusicID, let otherID = other.appleMusicID {
+            return id == otherID
+        }
+        return title.compare(other.title, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+            && artist.compare(other.artist, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
     }
 
     /// The title without decorations that recognition services add and lyric
